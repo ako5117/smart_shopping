@@ -98,13 +98,20 @@ From "17 design polish tips (before you publish)".
 | 16 | Tint shadows on colour | The green pass's shadow is tinted green; new coloured surfaces should do the same |
 | 17 | Hang the quote marks | No quotes in the apps' large text today. If marketing headings get quotes, hang them |
 
-## Waiting to be added
+## Usability tips (from the reels)
 
-Tips sent as Instagram reels that couldn't be opened from the build environment. They're added to the tables above once they arrive as screenshots or text:
-
-- https://www.instagram.com/reel/DgWIRkYtR2T/
-- https://www.instagram.com/reel/Dgq1SwyiTUR/
-- https://www.instagram.com/reel/DhiXDd7qfM5/
+| Tip | Status |
+|---|---|
+| **Main button in the same spot** | Online shop: always the full-width bar at the bottom (Checkout, then Pay). **Scan & Go, for later:** Checkout is in the bottom bar, but Pay sits inside a card under the phone number. Moving it into the same bottom bar would match |
+| **Labels above inputs** | Every form field has a visible label above it. Scan & Go's phone and email fields had only placeholder text; they now have labels too. The search and barcode boxes keep a placeholder, as search fields usually do |
+| **Errors explain the fix** | Messages say what to do, not just what's wrong ("Enter a valid Safaricom number, e.g. 0712 345 678"). **For later:** two catch-alls remain: "Please check what you entered." (a form the server rejected) and "Something went wrong. Please try again." Point these at the field when the server says which |
+| **Preserve scroll position** | Added in the online shop: going to checkout (or the order page) and back returns the product list, and the Orders list, to where you were. Other screens still start at the top |
+| **Show progress** | Pay buttons show "Sending…" with a bar; product tiles show while loading; the order page shows Paid → Packing → Ready → Collected; Scan & Go's header names the step |
+| **Selected states** | Category chips, delivery and payment choices, tier choices and the tab pill all show which one is chosen |
+| **Separate destructive actions** | Delete account used to sit beside Sign out. It's now in its own section below a divider, with its warning, and it has to be held |
+| **Empty states teach** | An empty cart now says "Tap + on a product to add it." A search with no results suggests a shorter word and offers **Clear search**. Empty Orders already offers **Start shopping**; an empty Scan & Go basket says how to scan |
+| **Explain disabled buttons** | A greyed-out Pay now says why ("Change the items marked in your order first."). So does a greyed-out Send on a problem report. With an empty cart, the cart bar (and its Checkout) slides out of sight rather than sitting there greyed out. Return items says what's needed on the button itself ("Choose what to return") |
+| **Readable line length** | Paragraphs stop at about 70 characters on wide screens. On phones the screen is already narrower than that |
 
 ## Adding a new tip
 

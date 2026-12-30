@@ -231,6 +231,7 @@
       <label class="switchrow" id="use-points-row" hidden><input type="checkbox" id="use-points"><span id="use-points-text"></span></label>
       <p class="muted" style="margin-top:0" id="pay-hint">We'll send a payment request to this phone. Enter your M-Pesa PIN there to pay.</p>
       <form id="phone-form">
+        <label class="f" for="phone" id="phone-label" style="margin-top:0">M-Pesa number</label>
         <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0712 345 678" aria-label="M-Pesa phone number" data-t-aria-label required>
         <input id="email" type="email" autocomplete="email" placeholder="you@example.com" aria-label="Email for the card receipt" data-t-aria-label hidden>
         <button style="width:100%;margin-top:12px" id="pay-button" data-t>Pay</button>
@@ -249,10 +250,12 @@
     <div class="card warnbox" id="retry-box" hidden>
       <p id="retry-text" style="margin-top:0"></p>
       <form id="retry-form">
+        <label class="f" for="retry-phone" data-t>M-Pesa number</label>
         <input id="retry-phone" type="tel" inputmode="tel" placeholder="0712 345 678" aria-label="M-Pesa phone number" data-t-aria-label required>
         <button style="width:100%;margin-top:10px" data-t>Pay with M-Pesa</button>
       </form>
       <form id="retry-card-form" hidden style="margin-top:14px">
+        <label class="f" for="retry-email" data-t>Email for the card receipt</label>
         <input id="retry-email" type="email" placeholder="you@example.com" aria-label="Email for the card receipt" data-t-aria-label required>
         <button style="width:100%;margin-top:10px" data-t>Pay by card</button>
       </form>
@@ -385,7 +388,7 @@ const SW = {
   "Paid {when}": "Imelipwa {when}", "Paid by card {card}": "Imelipwa kwa kadi {card}", "Order {id}": "Oda {id}",
   "Left the store at {time}. Thank you!": "Ulitoka dukani saa {time}. Asante!",
   "Choose what it's about and tell us what happened.": "Chagua linahusu nini na utueleze kilichotokea.",
-  "Sign out": "Toka", "Sending…": "Inatuma…", "Your account's email": "Barua pepe ya akaunti yako", "Email me a code": "Nitumie msimbo kwa barua pepe",
+  "Sign out": "Toka", "Sending…": "Inatuma…", "M-Pesa number": "Nambari ya M-Pesa", "Your account's email": "Barua pepe ya akaunti yako", "Email me a code": "Nitumie msimbo kwa barua pepe",
   "No account yet?": "Bado huna akaunti?", "Create one in the online shop": "Ifungue kwenye duka la mtandaoni",
   "Demo: emails aren't sent yet. The code is on the dashboard under Loyalty.":
     "Onyesho: barua pepe bado hazitumwi. Msimbo uko kwenye dashibodi, chini ya Loyalty.",
@@ -437,6 +440,8 @@ function renderPayMethod() {
   $("pay-title").textContent = t(card ? "Pay by card" : "Pay with M-Pesa");
   $("pay-hint").textContent = t(card ? "You'll go to a secure card payment page, then come back here for your receipt."
     : "We'll send a payment request to this phone. Enter your M-Pesa PIN there to pay.");
+  $("phone-label").textContent = t(card ? "Email for the card receipt" : "M-Pesa number");
+  $("phone-label").htmlFor = card ? "email" : "phone";
   $("phone").hidden = card; $("phone").required = !card;
   $("email").hidden = !card; $("email").required = card;
 }
