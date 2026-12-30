@@ -35,6 +35,7 @@ Customer accounts and loyalty points for the online shop. It runs internally: on
 | `LOYALTY_KES_PER_POINT` | 100 | 1 point per KES 100 spent on goods. The delivery fee and any points discount don't count. |
 | `LOYALTY_REDEEM_POINTS` | 100 | Points are spent in blocks of this many... |
 | `LOYALTY_REDEEM_KES` | 50 | ...and each block takes this much off an order. |
+| `LOYALTY_WELCOME_POINTS` | 0 | Points given once to each new member when they confirm their email. `./scripts/demo.sh` sets 150. |
 
 How points work on an order:
 

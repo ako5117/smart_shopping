@@ -148,6 +148,7 @@ SW: Dict[str, str] = {
     "Enter a Kenyan mobile number, e.g. 0712 345 678.": "Weka nambari ya simu ya Kenya, mfano 0712 345 678.",
     "Enter a valid email address.": "Weka barua pepe sahihi.",
     "Loyalty rates must be at least 1": "Viwango vya pointi viwe angalau 1",
+    "Welcome points can't be negative": "Pointi za kukaribisha haziwezi kuwa chini ya sifuri",
     "Enter your name.": "Weka jina lako.",
     "You need to be {age} or over to join.": "Unahitaji kuwa na umri wa miaka {age} au zaidi ili kujiunga.",
     "Check your date of birth.": "Kagua tarehe yako ya kuzaliwa.",

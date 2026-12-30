@@ -18,8 +18,9 @@
   .rep button { padding: 8px 12px; }
   .ctx { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--chip, #f2f4f3); border-radius: 6px; padding: 6px 8px; }
   .filters { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-  .filters button { padding: 6px 12px; }
-  .filters button[aria-pressed=true] { outline: 2px solid var(--accent); }
+  /* Filters, not actions: styled like the page tabs, with the chosen one filled in */
+  .filters button { padding: 6px 12px; background: transparent; color: var(--text); border-color: var(--line); font-weight: 500; }
+  .filters button[aria-pressed=true] { background: var(--ok-bg); color: var(--accent); border-color: var(--accent); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -35,9 +36,9 @@
   <div id="banner" class="banner" hidden></div>
   <section id="off" hidden><p>Problem reports aren't set up for this store (the Customers Service isn't connected).</p></section>
   <section id="inbox" hidden>
-    <div class="filters" id="filters">
-      <button class="secondary" data-filter="open,in_progress" aria-pressed="true">To do <span id="n-todo"></span></button>
-      <button class="secondary" data-filter="resolved" aria-pressed="false">Resolved <span id="n-done"></span></button>
+    <div class="filters" id="filters" role="group" aria-label="Show">
+      <button data-filter="open,in_progress" aria-pressed="true">To do <span id="n-todo"></span></button>
+      <button data-filter="resolved" aria-pressed="false">Resolved <span id="n-done"></span></button>
     </div>
     <div class="reports" id="reports"></div>
   </section>

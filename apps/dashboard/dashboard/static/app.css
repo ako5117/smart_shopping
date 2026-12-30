@@ -55,6 +55,7 @@
   button { font: inherit; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--accent);
            background: var(--accent); color: var(--on-accent); cursor: pointer; }
   button:disabled { opacity: .5; cursor: default; }
+  button.secondary { background: transparent; color: var(--accent); }  /* the lesser action beside a main one */
   .banner { grid-column: span 12; padding: 10px 14px; border-radius: 8px; background: var(--bad-bg); color: var(--bad); }
   .empty { color: var(--muted); padding: 6px 0; }
   nav { display: flex; gap: 4px; flex-wrap: wrap; }

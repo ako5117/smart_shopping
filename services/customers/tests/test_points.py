@@ -2,7 +2,7 @@ from datetime import timedelta
 
 from customers.mailer import OutboxMailer
 from customers.service import Customers, Settings
-from tests.conftest import signed_up
+from tests.conftest import last_code, signed_up
 
 
 def member(customers, db):
@@ -100,3 +100,19 @@ def test_dashboard_sees_members_not_personal_details(customers, db, inventory):
     assert "dob" not in m and "gender" not in m and "phone" not in m
     s = customers.summary()
     assert (s["members"], s["points_outstanding"], s["points_earned"]) == (1, 20, 20)
+
+
+def test_welcome_points_once_when_the_email_is_confirmed(db, inventory, clock):
+    welcome = Customers(db, OutboxMailer(db), Settings(welcome_points=150), inventory, clock)
+    cid = member(welcome, db)
+    assert welcome.balance(cid) == 150 and welcome.loyalty(cid)["worth_kes"] == 50
+    welcome.request_code("jane@example.com")  # signing in again later gives nothing more
+    welcome.verify("jane@example.com", last_code(db, "jane@example.com"))
+    assert welcome.balance(cid) == 150 and welcome.summary()["points_earned"] == 150
+
+
+def test_no_welcome_points_by_default_or_with_loyalty_off(customers, db, inventory, clock):
+    assert customers.balance(member(customers, db)) == 0
+    off = Customers(db, OutboxMailer(db), Settings(welcome_points=150, loyalty_enabled=False), inventory, clock)
+    off_member = signed_up(off, db, email="amina@example.com", phone="0722 111 222")["customer"]["customer_id"]
+    assert off.balance(off_member) == 0 and off.settings.public()["welcome_points"] == 0

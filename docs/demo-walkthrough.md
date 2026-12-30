@@ -34,6 +34,8 @@ Everything else is the real software.
 | ends in `000`, e.g. `0712 345 000` | Customer cancels on the phone |
 | ends in `111` | Fails: insufficient funds |
 
+The demo lets one number ask for 20 payments every 10 minutes (`STK_LIMIT_PER_PHONE`), so the whole walkthrough can pay from `0712 345 678`. A live store keeps the default of 3, so nobody's phone can be flooded with PIN prompts.
+
 | Card number to pay with | What the card simulator does |
 |---|---|
 | `4084 0840 8408 4081` | Pays |
@@ -113,7 +115,7 @@ Open a third window for the rider: http://localhost/rider/, signed in as `rider`
 - **Customer:** in the online shop, tap **Delivery or collect?** at the top, before shopping.
   - Tap **Pick on the map** and tap somewhere a few km from the centre. The sheet shows the distance, the **Express** fee (about an hour) and the **Choose a time** fee with the next slot. The fee goes up with distance.
   - Now tap somewhere far out, like Thika. It says it's too far (over 20 km) and to collect in store instead. Point out that the customer learns this before shopping, not at checkout. Move the pin back.
-  - Add something, tap **Checkout** and choose **Deliver to me**. Pick **Express**, or **Choose a time** and a slot. The total updates.
+  - Add something, tap **Checkout** and choose **Deliver to me**. Pick **Express**, or **Choose a time** and a slot. Outside the store's Express hours (in the evening, say) only **Choose a time** is open. The total updates.
   - Type an address and pay with `0712 345 678`.
   - The order page shows a big **4-digit delivery code**. Point it out: the rider can't finish without it.
 - **Rider:** the job appears under **Waiting for a rider**, with only the distance, **Express** or the time slot, and the fee. Express jobs come first. Tap **Accept**.
@@ -128,7 +130,7 @@ Open a third window for the rider: http://localhost/rider/, signed in as `rider`
 
 ### 6b. Accounts and loyalty points (Customer and Manager), 3 min
 
-- **Customer:** in the online shop, open the **Account** tab. It shows the offer: 1 point for every KES 100 spent, and 100 points take KES 50 off.
+- **Customer:** in the online shop, open the **Account** tab. It shows the offer: 1 point for every KES 100 spent, and 100 points take KES 50 off. In the demo, new members also get 150 points when they join (`LOYALTY_WELCOME_POINTS`; a live store sets its own, or none), so spending points can be shown straight away.
   - Tap **Create account** and fill in a name, phone number, email and date of birth. Gender is optional.
   - Open **Privacy notice** and point out what's kept and why, and that the customer can delete it all. Tick the box and tap **Email me a code**.
 - **Manager (dashboard, Loyalty):** email isn't connected for the demo, so the shop keeps its emails here. Read the 6-digit code from the newest one.
@@ -137,7 +139,7 @@ Open a third window for the rider: http://localhost/rider/, signed in as `rider`
   - Add a photo by tapping the round picture, if you like.
   - Shop and check out: name and number are filled in, and the order shows "You'll earn N points".
   - Pay. After payment the receipt says how many points were earned and the Account tab shows the new balance.
-  - Once the balance reaches 100, checkout offers **Use 100 points: KES 50 off**. The total drops, and that's what M-Pesa charges.
+  - With the welcome points, checkout already offers **Use 100 points: KES 50 off**. Tick it: the total drops, and that's what M-Pesa charges.
 - **Scan & Go earns too:** open Scan & Go, tap **Sign in** on the points card and enter the same email. Read the new code on the Loyalty page. Scan and pay: the receipt shows the points earned, and with 100 points checkout offers **Use 100 points: KES 50 off** here too.
 - **Orders tab:** signed in, it says "On all your devices". Sign in on another phone and the same orders, with **Buy again**, are there.
 - **Manager:** the Loyalty page shows members (name and a masked email, never birthdays or gender), points earned and spent, and discounts given.
@@ -151,7 +153,7 @@ Open a third window for the rider: http://localhost/rider/, signed in as `rider`
 - **Staff (dashboard, Returns):** the request is under **Waiting to be checked**. Staff can also take a return at the counter: type the receipt code from a Scan & Go pass, choose the items and record it.
 - **Manager:**
   - Tick **I've checked: unopened…** and **Approve**. The items go back into stock; check the stock figure on Overview.
-  - Under **Approved: refund due**, choose M-Pesa, type the refund reference and press **Refund given**. The customer's page shows **Refunded**.
+  - Under **Approved: refund due**, choose M-Pesa, type the refund reference and press **Refund given**. Within a few seconds the customer's order page shows **Refunded**.
   - Refuse another return with a reason ("Opened"). The customer sees the reason.
 - **Point out:** refunds are paid by hand for now, so nothing moves money without a person; every step records who did it.
 
