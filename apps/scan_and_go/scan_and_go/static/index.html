@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e6b47">
+<meta name="description" content="Scan products with your phone as you shop, pay with M-Pesa or card, and show your receipt at the exit.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Scan &amp; Go">
+<meta property="og:description" content="Scan products with your phone as you shop, pay with M-Pesa or card, and show your receipt at the exit.">
 <title>Scan &amp; Go</title>
 <style>
   /* Same look as the online shop (apps/storefront). */
@@ -26,7 +30,7 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text); }
-  body { font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; min-height: 100dvh;
+  body { font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; min-height: 100vh; min-height: 100svh;
          padding-bottom: calc(110px + env(safe-area-inset-bottom)); -webkit-font-smoothing: antialiased; }
   header { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 12px;
            padding: calc(12px + env(safe-area-inset-top)) 16px 14px; background: var(--head-bg); color: var(--head-text);
@@ -108,6 +112,33 @@
                   font-weight: 650; cursor: pointer; background: var(--panel); }
   .choice label:has(input:checked) { border-color: var(--accent); background: var(--ok-bg); }
   .choice input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+  /* ---- Motion kit and polish (docs/ui-patterns.md). Transform and opacity only; off when the phone asks for less motion. */
+  :root { --ease: cubic-bezier(.2, .8, .2, 1); }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .pass .code { font-variant-numeric: slashed-zero tabular-nums; }
+  /* Number odometer: a changed digit rolls in; the old one, drawn from data-o, rolls out with it */
+  .odo { display: inline-block; overflow: hidden; vertical-align: bottom; }
+  .odo .d { display: inline-block; position: relative; animation: odo-up .3s var(--ease); }
+  .odo .d::before { content: attr(data-o); position: absolute; left: 0; top: -100%; }
+  .odo .d.down { animation-name: odo-down; }
+  .odo .d.down::before { top: 100%; }
+  @keyframes odo-up { from { transform: translateY(100%); } }
+  @keyframes odo-down { from { transform: translateY(-100%); } }
+  /* Delete collapse */
+  .collapsing { overflow: hidden; transition: height .24s var(--ease), opacity .18s ease, padding .24s var(--ease), margin .24s var(--ease); }
+  /* Checkmark draw */
+  .checkmark { width: 52px; height: 52px; display: block; margin: 0 auto 6px; }
+  .checkmark circle { fill: rgba(255, 255, 255, .18); stroke: none; transform-origin: center; animation: check-pop .3s var(--ease) both; }
+  .checkmark path { fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round;
+                stroke-dasharray: 34; stroke-dashoffset: 34; animation: check-draw .4s .15s var(--ease) forwards; }
+  @keyframes check-pop { from { transform: scale(.4); opacity: 0; } }
+  @keyframes check-draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .checkmark path { stroke-dashoffset: 0; } }
+  /* Button to progress: a bar runs along the bottom while the request is on its way */
+  button.busy { position: relative; overflow: hidden; }
+  button.busy::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: currentColor; opacity: .55;
+                       transform-origin: left; animation: busy 1.1s ease-in-out infinite; }
+  @keyframes busy { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); opacity: .55; } 100% { transform: scaleX(1); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   .flyer { display: flex; gap: 10px; align-items: center; background: var(--ok-bg); color: var(--accent); border-radius: 14px;
            padding: 10px 12px; margin-bottom: 14px; font-weight: 600; }
@@ -232,6 +263,7 @@
   <!-- 4. Receipt / exit pass -->
   <section id="receipt-view" hidden>
     <div class="pass" id="pass">
+      <svg class="checkmark" id="pass-check" viewBox="0 0 52 52" aria-hidden="true" hidden><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
       <div class="big" id="pass-title">PAID</div>
       <div class="code" id="pass-code"></div>
       <div class="qr"><img id="pass-qr" alt="Order QR code for the exit check" data-t-alt width="180" height="180"></div>
@@ -353,7 +385,7 @@ const SW = {
   "Paid {when}": "Imelipwa {when}", "Paid by card {card}": "Imelipwa kwa kadi {card}", "Order {id}": "Oda {id}",
   "Left the store at {time}. Thank you!": "Ulitoka dukani saa {time}. Asante!",
   "Choose what it's about and tell us what happened.": "Chagua linahusu nini na utueleze kilichotokea.",
-  "Sign out": "Toka", "Your account's email": "Barua pepe ya akaunti yako", "Email me a code": "Nitumie msimbo kwa barua pepe",
+  "Sign out": "Toka", "Sending…": "Inatuma…", "Your account's email": "Barua pepe ya akaunti yako", "Email me a code": "Nitumie msimbo kwa barua pepe",
   "No account yet?": "Bado huna akaunti?", "Create one in the online shop": "Ifungue kwenye duka la mtandaoni",
   "Demo: emails aren't sent yet. The code is on the dashboard under Loyalty.":
     "Onyesho: barua pepe bado hazitumwi. Msimbo uko kwenye dashibodi, chini ya Loyalty.",
@@ -410,6 +442,50 @@ function renderPayMethod() {
 }
 document.querySelectorAll('input[name="paymethod"]').forEach((r) => r.addEventListener("change", renderPayMethod));
 
+// ------------------------------------------------------------------ motion kit (docs/ui-patterns.md)
+// Nothing waits on an animation: with "reduce motion" on, each of these simply finishes at once.
+
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Number odometer: digits that changed roll in (up when the number grew, down when it shrank).
+function odometer(el, text) {
+  const old = el.dataset.v ?? el.textContent;
+  el.dataset.v = text;
+  if (old === text) return;
+  const num = (x) => Number(String(x).replace(/\D/g, "")) || 0;
+  if (calm()) { el.textContent = text; return; }
+  const dir = num(text) < num(old) ? " down" : "";
+  // Line the digits up from the right, like an odometer: 65 -> 130 rolls 6->3 and 5->0, and the 1 rolls in from blank.
+  const was = old.length < text.length ? old.padStart(text.length) : old.slice(old.length - text.length);
+  el.classList.add("odo");
+  el.innerHTML = [...text].map((c, i) => c !== was[i] && /\d/.test(c)
+    ? `<span class="d${dir}" data-o="${esc(/\d/.test(was[i]) ? was[i] : "")}">${c}</span>` : esc(c)).join("");
+}
+
+// Delete collapse: fold an element away, then run what removes it.
+function collapseOut(el, then) {
+  if (calm() || !el) return then();
+  el.style.height = el.offsetHeight + "px";
+  el.classList.add("collapsing");
+  requestAnimationFrame(() => Object.assign(el.style, {height: "0px", opacity: "0", paddingTop: "0", paddingBottom: "0", marginTop: "0", marginBottom: "0"}));
+  setTimeout(then, 250);
+}
+
+// Button to progress: the button says it's working and can't be tapped again until it's done.
+function busy(button, on) {
+  if (on) {
+    button.dataset.label = button.textContent;
+    button.textContent = t("Sending…");
+  } else if (button.dataset.label !== undefined) {
+    button.textContent = button.dataset.label;
+    delete button.dataset.label;
+  }
+  button.classList.toggle("busy", on);
+  button.setAttribute("aria-busy", on ? "true" : "false");
+  button.disabled = on;
+}
+const isBusy = (button) => button.classList.contains("busy");
+
 function say(text, kind = "bad") {
   const m = $("msg");
   m.hidden = !text;
@@ -445,7 +521,7 @@ function renderBasket() {
   const items = basket.reduce((n, l) => n + l.qty, 0);
   const total = basket.reduce((n, l) => n + l.qty * l.price, 0);
   $("count").textContent = items === 1 ? t("1 item") : t("{n} items", {n: items});
-  $("total").textContent = kes(total);
+  odometer($("total"), kes(total));
   $("checkout").disabled = items === 0;
   if (typeof renderPoints === "function" && acct) renderPoints();
   $("basket").innerHTML = basket.length ? basket.map((l, i) => `
@@ -460,9 +536,12 @@ function renderBasket() {
 $("basket").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-i]");
   if (!b) return;
-  const line = basket[+b.dataset.i];
-  line.qty += +b.dataset.d;
-  if (line.qty <= 0) basket.splice(+b.dataset.i, 1);
+  const line = basket[+b.dataset.i], d = +b.dataset.d;
+  if (!line) return;
+  if (line.qty + d <= 0) {  // the last one off: the line folds away, then leaves the basket
+    return collapseOut(b.closest(".line"), () => { basket = basket.filter((l) => l !== line); renderBasket(); });
+  }
+  line.qty += d;
   renderBasket();
 });
 
@@ -674,7 +753,7 @@ function renderPoints() {
 }
 function renderPayButton() {
   const off = pointsOff();
-  $("pay-button").textContent = off ? t("Pay {amount}", {amount: kes(goods() - off)}) : t("Pay");
+  if (!isBusy($("pay-button"))) $("pay-button").textContent = off ? t("Pay {amount}", {amount: kes(goods() - off)}) : t("Pay");
 }
 $("use-points").addEventListener("change", renderPayButton);
 
@@ -723,7 +802,8 @@ $("back-to-basket").addEventListener("click", () => show("scan"));
 
 $("phone-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  $("pay-button").disabled = true;
+  if (isBusy($("pay-button"))) return;
+  busy($("pay-button"), true);
   say("");
   try {
     const method = payMethod(), phone = $("phone").value.trim(), email = $("email").value.trim();
@@ -738,7 +818,7 @@ $("phone-form").addEventListener("submit", async (e) => {
   } catch (err) {
     say(err.message);
   } finally {
-    $("pay-button").disabled = false;
+    busy($("pay-button"), false);
   }
 });
 
@@ -848,12 +928,14 @@ function showReceipt(s) {
     // Checked at the exit: the pass can't be used again.
     const left = new Date(s.exited_at);
     $("pass").classList.add("done");
+    $("pass-check").toggleAttribute("hidden", true);
     $("pass-title").textContent = t("CHECKED OUT");
     $("pass-live").hidden = true;
     $("pass-hint").textContent = t("Left the store at {time}. Thank you!", {time: isNaN(left) ? "" : left.toLocaleTimeString(locale(), {hour: "2-digit", minute: "2-digit"})});
     return;
   }
   $("pass").classList.remove("done");
+  $("pass-check").toggleAttribute("hidden", false);  // drawn once, when the paid pass first shows
   $("pass-title").textContent = t("PAID");
   $("pass-live").hidden = false;
   $("pass-hint").textContent = t("Show this screen at the exit");
