@@ -79,6 +79,9 @@ set_env() {  # set_env NAME VALUE: replace the line, or add it
 if grep -q '^COMPOSE_PROFILES=demo' .env; then
   grep -q '^CARD_PROVIDER=' .env || echo 'CARD_PROVIDER=simulator' >> .env  # .env from before card payments
   grep -q '^SMS_PROVIDER=' .env || echo 'SMS_PROVIDER=simulator' >> .env  # .env from before texts
+  # A demo pays from one number again and again, and shows spending points straight after joining.
+  grep -q '^STK_LIMIT_PER_PHONE=.' .env || set_env STK_LIMIT_PER_PHONE 20
+  grep -q '^LOYALTY_WELCOME_POINTS=.' .env || set_env LOYALTY_WELCOME_POINTS 150
   if ! grep -q '^STORE_TIER=' .env; then  # .env from before tiers: it had the simulated shelves
     set_env STORE_TIER smart
     set_env COMPOSE_PROFILES demo,shelf-sim

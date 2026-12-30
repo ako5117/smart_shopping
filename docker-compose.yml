@@ -171,6 +171,7 @@ services:
       LOYALTY_KES_PER_POINT: ${LOYALTY_KES_PER_POINT:-}
       LOYALTY_REDEEM_POINTS: ${LOYALTY_REDEEM_POINTS:-}
       LOYALTY_REDEEM_KES: ${LOYALTY_REDEEM_KES:-}
+      LOYALTY_WELCOME_POINTS: ${LOYALTY_WELCOME_POINTS:-}
       EMAIL_PROVIDER: ${EMAIL_PROVIDER:-outbox}
     depends_on:
       db: {condition: service_healthy}
@@ -220,6 +221,7 @@ services:
       AIRPORT_CODE: ${AIRPORT_CODE:-}
       FLIGHTS_FILE: ${FLIGHTS_FILE:-}
       STORE_TZ: ${STORE_TZ:-}
+      STK_LIMIT_PER_PHONE: ${STK_LIMIT_PER_PHONE:-3}
       UVICORN_ROOT_PATH: /shop
     depends_on: [inventory, payments, customers]
 
@@ -244,6 +246,7 @@ services:
       CUSTOMERS_URL: http://customers:8090
       SHELF_EVENTS_PATH: /shelf/shelf_events.jsonl
       STORE_TIER: ${STORE_TIER:-standard}
+      STK_LIMIT_PER_PHONE: ${STK_LIMIT_PER_PHONE:-3}
       UVICORN_ROOT_PATH: /store
     volumes: [dashboard-data:/shelf:ro]
     depends_on: [inventory, payments, dispatch, customers]

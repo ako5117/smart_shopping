@@ -8,6 +8,7 @@ Settings (environment):
     LOYALTY_KES_PER_POINT  100: 1 point per KES 100 spent
     LOYALTY_REDEEM_POINTS  100: points are spent in blocks of this many...
     LOYALTY_REDEEM_KES     50: ...each worth this much off an order
+    LOYALTY_WELCOME_POINTS 0: points given once when a new member confirms their email (the demo gives 150)
     EMAIL_PROVIDER         outbox (default): the stand-in; emails are kept and shown on the dashboard
     STORE_NAME, INVENTORY_URL, CUSTOMERS_POLL_S (how often paid orders are checked, default 15)
 """
@@ -60,7 +61,8 @@ def settings_from_env() -> Settings:
     return Settings(store_name=env("STORE_NAME") or "Smart Shopping", loyalty_enabled=_flag("LOYALTY_ENABLED", True),
                     kes_per_point=int(env("LOYALTY_KES_PER_POINT") or 100),
                     redeem_points=int(env("LOYALTY_REDEEM_POINTS") or 100),
-                    redeem_kes=int(env("LOYALTY_REDEEM_KES") or 50))
+                    redeem_kes=int(env("LOYALTY_REDEEM_KES") or 50),
+                    welcome_points=int(env("LOYALTY_WELCOME_POINTS") or 0))
 
 
 class SignupIn(BaseModel):

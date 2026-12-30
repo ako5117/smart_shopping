@@ -57,6 +57,7 @@ class Settings:
     kes_per_point: int = 100     # 1 point per this many KES spent
     redeem_points: int = 100     # points are spent in blocks of this many...
     redeem_kes: int = 50         # ...each taking this much off an order
+    welcome_points: int = 0      # given once, when a new member confirms their email (0: none)
     code_minutes: int = 10
     max_code_attempts: int = 5
     codes_per_window: int = 3
@@ -68,10 +69,13 @@ class Settings:
     def __post_init__(self):
         if min(self.kes_per_point, self.redeem_points, self.redeem_kes) < 1:
             raise ValueError("Loyalty rates must be at least 1")
+        if self.welcome_points < 0:
+            raise ValueError("Welcome points can't be negative")
 
     def public(self) -> dict:
         return {"loyalty_enabled": self.loyalty_enabled, "kes_per_point": self.kes_per_point,
                 "redeem_points": self.redeem_points, "redeem_kes": self.redeem_kes,
+                "welcome_points": self.welcome_points if self.loyalty_enabled else 0,
                 "min_age": self.min_age, "privacy_version": PRIVACY_VERSION}
 
 
@@ -252,6 +256,11 @@ class Customers:
             if not cust["email_verified_at"]:
                 c.execute("UPDATE customers SET email_verified_at = ?, updated_at = ? WHERE customer_id = ?",
                           (ts, ts, cust["customer_id"]))
+                if self.settings.loyalty_enabled and self.settings.welcome_points:
+                    # Once per member: the entry's key is the customer, so a second confirmation adds nothing.
+                    c.execute("INSERT INTO points (customer_id, sale_id, kind, points, created_at) VALUES (?, ?, 'earn', ?, ?) "
+                              "ON CONFLICT (sale_id, kind) DO NOTHING",
+                              (cust["customer_id"], "WELCOME-" + cust["customer_id"], self.settings.welcome_points, ts))
             token = secrets.token_urlsafe(32)
             expires = (self.clock() + timedelta(days=self.settings.session_days)).isoformat()
             c.execute("INSERT INTO sessions (token_hash, customer_id, created_at, expires_at) VALUES (?, ?, ?, ?)",

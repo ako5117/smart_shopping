@@ -53,8 +53,10 @@
                  font: inherit; font-size: 14px; font-weight: 700; padding: 0 8px; cursor: pointer; flex: none; }
   header .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   header .back { background: rgba(255, 255, 255, .16); color: inherit; border: 0; width: 36px; height: 36px; border-radius: 12px;
-                 display: grid; place-items: center; padding: 0; cursor: pointer; }
-  .brandline { display: flex; align-items: center; gap: 10px; min-width: 0; }
+                 display: grid; place-items: center; padding: 0; cursor: pointer; flex: none; }
+  /* A long store name ends in "…" rather than running under the language button */
+  .brandline { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .brandline > div { min-width: 0; }
   .logo { width: 34px; height: 34px; border-radius: 11px; background: rgba(255, 255, 255, .16); display: grid; place-items: center; flex: none; }
   .brandline b { font-size: 18px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
   .brandline small { display: block; opacity: .82; font-size: 13px; margin-top: -2px; }
@@ -972,6 +974,7 @@ const SW = {
   "Shop faster with an account": "Nunua haraka ukiwa na akaunti", "1 point for every KES 100": "Pointi 1 kwa kila KES 100",
   "1 point per {amount}": "Pointi 1 kwa kila {amount}", "{rate} you spend online.": "{rate} unazotumia mtandaoni.",
   "{n} points take {amount} off an order.": "Pointi {n} zinakupa punguzo la {amount} kwa oda.",
+  "Join now and get {points} to start.": "Jiunge sasa upate {points} za kuanzia.",
   "See your orders on any phone and check out in seconds.": "Ona oda zako kwenye simu yoyote na ulipe kwa sekunde chache.",
   "{n} points = {amount} off. Points are added when your order is paid.": "Pointi {n} = punguzo la {amount}. Pointi zinaongezwa oda yako ikilipwa.",
   "Member since {date}": "Mwanachama tangu {date}", "Worth {amount} off your next order.": "Thamani ya punguzo la {amount} kwenye oda yako ijayo.",
@@ -1469,6 +1472,7 @@ function trackPast(orderId) {
   if (!h || !h.payment_id) return;
   order = {...(order && order.order_id === orderId ? order : {}), order_id: h.order_id, payment_id: h.payment_id, total: h.total, paid: true,
            stage: h.stage, fulfilment: h.fulfilment, viewing: true};
+  returnsFetchedAt = 0;  // opening an order always shows its returns as they are now
   show("order");
   poll();
 }
@@ -1870,7 +1874,7 @@ function showOrder(s) {
 }
 
 $("back-from-order").addEventListener("click", () => {
-  clearTimeout(pollTimer);
+  clearTimeout(pollTimer); clearTimeout(returnsTimer);
   if (order?.viewing) { order = store.get("web.order", null); return show("orders"); }
   if (DONE_STAGES.includes(order?.stage)) { order = null; store.del("web.order"); }
   show("shop");
@@ -1879,7 +1883,8 @@ $("view-order").addEventListener("click", () => { show("order"); poll(); });
 
 // ------------------------------------------------------------------ returns (unopened, non-perishable, within the return period)
 
-let returnable = null, returnPick = {}, returnsFetchedAt = 0;
+let returnable = null, returnPick = {}, returnsFetchedAt = 0, returnsTimer = null;
+const RETURNS_POLL_MS = 15000;  // while a return is waiting on the store, its page keeps up with it
 const RETURN_STATUS = {
   requested: (r) => t("Bring the items to the store: staff check them, then the store refunds {amount}.", {amount: kes(r.total_kes)}),
   approved: (r) => t("Approved. Your refund of {amount} is on its way.", {amount: kes(r.refund_kes)}),
@@ -1909,6 +1914,9 @@ function renderReturns() {
   $("returns-list").innerHTML = r.returns.map((x) => `<div class="rline" style="display:block">
     <b>${x.lines.map((l) => `${l.qty} × ${esc(l.name || l.product_id)}`).join(", ")}</b>
     <div class="muted small">${esc(RETURN_STATUS[x.status](x))}</div></div>`).join("");
+  clearTimeout(returnsTimer);
+  if (r.returns.some((x) => x.status === "requested" || x.status === "approved"))
+    returnsTimer = setTimeout(() => { if (view === "order") loadReturns(true); }, RETURNS_POLL_MS);
 }
 
 function renderReturnSheet() {
@@ -2101,7 +2109,9 @@ function renderAccount() {
   $("reward-pitch-title").textContent = t(l ? "Earn points on every order" : "Shop faster with an account");
   $("reward-pitch").textContent = l ? t("{rate} you spend online.", {rate: l.kes_per_point === 100 ? t("1 point for every KES 100")
     : t("1 point per {amount}", {amount: kes(l.kes_per_point)})}) + " " +
-    t("{n} points take {amount} off an order.", {n: l.redeem_points, amount: kes(l.redeem_kes)}) : t("See your orders on any phone and check out in seconds.");
+    t("{n} points take {amount} off an order.", {n: l.redeem_points, amount: kes(l.redeem_kes)}) +
+    (l.welcome_points ? " " + t("Join now and get {points} to start.", {points: pts(l.welcome_points)}) : "")
+    : t("See your orders on any phone and check out in seconds.");
   $("perk-points").hidden = !l;
   if (l) $("perk-points-text").textContent = t("{n} points = {amount} off. Points are added when your order is paid.", {n: l.redeem_points, amount: kes(l.redeem_kes)});
   $("code-demo").hidden = acct.settings?.email_provider !== "outbox";
