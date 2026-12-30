@@ -88,7 +88,7 @@
   .bar .total { flex: 1; }
   .bar .total .muted { color: inherit; opacity: .7; font-size: 14px; }
   .bar .total b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
-  .bar button { background: var(--accent-2); color: #fff; padding: 13px 20px; border-radius: 15px; }
+  .bar button { background: var(--accent-2); color: #fff; padding: 13px 20px; border-radius: 15px; min-width: 128px; }  /* Checkout and Pay: same size, same spot */
   @media (prefers-color-scheme: dark) { .bar button { color: var(--accent-text); } }
   .center { text-align: center; }
   .spinner { width: 76px; height: 76px; margin: 10px auto 14px; border-radius: 24px; background: var(--ok-bg); position: relative; animation: bob 1.6s ease-in-out infinite; }
@@ -234,7 +234,6 @@
         <label class="f" for="phone" id="phone-label" style="margin-top:0">M-Pesa number</label>
         <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0712 345 678" aria-label="M-Pesa phone number" data-t-aria-label required>
         <input id="email" type="email" autocomplete="email" placeholder="you@example.com" aria-label="Email for the card receipt" data-t-aria-label hidden>
-        <button style="width:100%;margin-top:12px" id="pay-button" data-t>Pay</button>
       </form>
       <button class="link" id="back-to-basket" data-t>← Back to basket</button>
     </div>
@@ -297,6 +296,14 @@
     </form>
   </details>
 </main>
+
+<!-- Pay sits where Checkout was: the main button stays in one spot -->
+<div class="bar" id="pay-bar" hidden>
+  <div class="inner">
+    <div class="total"><span class="muted" id="pay-count">0 items</span><b id="pay-total">KES 0</b></div>
+    <button id="pay-button" type="submit" form="phone-form" data-t>Pay</button>
+  </div>
+</div>
 
 <div class="bar" id="checkout-bar">
   <div class="inner">
@@ -397,7 +404,7 @@ const SW = {
   "1 point per {amount}": "pointi 1 kwa kila {amount}", "{name} · {points}": "{name} · {points}",
   "Worth {amount} off. You earn {rate} here.": "Thamani ya punguzo la {amount}. Hapa unapata {rate}.",
   "You earn {rate} here.": "Hapa unapata {rate}.", "Collect points": "Kusanya pointi", "Sign in to earn {rate}.": "Ingia upate {rate}.",
-  "Use {points}: {amount} off": "Tumia {points}: punguzo la {amount}", "Pay {amount}": "Lipa {amount}",
+  "Use {points}: {amount} off": "Tumia {points}: punguzo la {amount}",
   "The 6-digit code we emailed to {email}": "Msimbo wa tarakimu 6 tuliotuma kwa {email}",
   "Signed in. Your purchases here earn points.": "Umeingia. Ununuzi wako hapa unakupa pointi.",
   "Thanks, we've got it (reference {ref}). A member of staff can help you right away too.":
@@ -515,6 +522,7 @@ function show(v) {
   view = v;
   for (const x of Object.keys(STEPS)) $(x + "-view").hidden = x !== view;
   $("checkout-bar").hidden = view !== "scan";
+  $("pay-bar").hidden = view !== "phone";
   $("step-label").textContent = t(STEPS[view]);
   if (view !== "scan") stopCamera();
 }
@@ -756,9 +764,12 @@ function renderPoints() {
   $("use-points-text").textContent = can ? t("Use {points}: {amount} off", {points: ptsWord(can * l.redeem_points), amount: kes(can * l.redeem_kes)}) : "";
   renderPayButton();
 }
+// The pay bar: what's being paid for, and the amount after any points (it rolls down when points are used).
 function renderPayButton() {
-  const off = pointsOff();
-  if (!isBusy($("pay-button"))) $("pay-button").textContent = off ? t("Pay {amount}", {amount: kes(goods() - off)}) : t("Pay");
+  const n = basket.reduce((sum, l) => sum + l.qty, 0);
+  $("pay-count").textContent = n === 1 ? t("1 item") : t("{n} items", {n});
+  odometer($("pay-total"), kes(goods() - pointsOff()));
+  if (!isBusy($("pay-button"))) $("pay-button").textContent = t("Pay");
 }
 $("use-points").addEventListener("change", renderPayButton);
 
