@@ -102,7 +102,7 @@ From "17 design polish tips (before you publish)".
 
 | Tip | Status |
 |---|---|
-| **Main button in the same spot** | Online shop: always the full-width bar at the bottom (Checkout, then Pay). **Scan & Go, for later:** Checkout is in the bottom bar, but Pay sits inside a card under the phone number. Moving it into the same bottom bar would match |
+| **Main button in the same spot** | Online shop: the full-width bar at the bottom (Checkout, then Pay). Scan & Go: Pay now sits in the bottom bar exactly where Checkout was, the same size, with the amount to pay beside it (it rolls down when points are used) |
 | **Labels above inputs** | Every form field has a visible label above it. Scan & Go's phone and email fields had only placeholder text; they now have labels too. The search and barcode boxes keep a placeholder, as search fields usually do |
 | **Errors explain the fix** | Messages say what to do, not just what's wrong ("Enter a valid Safaricom number, e.g. 0712 345 678"). **For later:** two catch-alls remain: "Please check what you entered." (a form the server rejected) and "Something went wrong. Please try again." Point these at the field when the server says which |
 | **Preserve scroll position** | Added in the online shop: going to checkout (or the order page) and back returns the product list, and the Orders list, to where you were. Other screens still start at the top |
