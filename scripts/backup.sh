@@ -14,6 +14,9 @@
 #   docker compose start inventory payments dispatch
 # From Spaces, first fetch the file (see deploy/README.md, "Your data, and backing it up").
 set -eu
+# Git Bash on Windows rewrites arguments that start with / into Windows paths, which breaks paths inside the
+# containers (/tmp/..., /etc/caddy/...). Turn that off; it does nothing on Linux or macOS.
+export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
 cd "$(dirname "$0")/.."
 BACKUP_DIR="${BACKUP_DIR:-./backups}"
 FILE="$BACKUP_DIR/smartshopping-$(date +%Y-%m-%d_%H%M).dump"

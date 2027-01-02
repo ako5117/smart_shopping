@@ -10,6 +10,9 @@
 #   ./scripts/demo.sh --reset           wipe all demo data and start fresh
 #   ./scripts/demo.sh --stop            stop the demo (data is kept)
 set -euo pipefail
+# Git Bash on Windows rewrites arguments that start with / into Windows paths, which breaks paths inside the
+# containers (/tmp/..., /etc/caddy/...). Turn that off; it does nothing on Linux or macOS.
+export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
 cd "$(dirname "$0")/.."
 
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
@@ -82,6 +85,7 @@ if grep -q '^COMPOSE_PROFILES=demo' .env; then
   # A demo pays from one number again and again, and shows spending points straight after joining.
   grep -q '^STK_LIMIT_PER_PHONE=.' .env || set_env STK_LIMIT_PER_PHONE 20
   grep -q '^LOYALTY_WELCOME_POINTS=.' .env || set_env LOYALTY_WELCOME_POINTS 150
+  grep -q '^STORE_MODE=' .env || set_env STORE_MODE shop  # .env from before airport mode
   if ! grep -q '^STORE_TIER=' .env; then  # .env from before tiers: it had the simulated shelves
     set_env STORE_TIER smart
     set_env COMPOSE_PROFILES demo,shelf-sim
@@ -101,8 +105,9 @@ else
   echo "Note: .env is not in demo mode (COMPOSE_PROFILES=demo); the simulators won't start."
   [ -z "$tier$mode" ] || { echo "Change the tier or store type of a real store with ./scripts/configure.sh"; exit 1; }
 fi
-tier="$(grep '^STORE_TIER=' .env | tail -n 1 | cut -d= -f2)"
-mode="$(grep '^STORE_MODE=' .env | tail -n 1 | cut -d= -f2)"
+# A missing line is fine (the defaults apply); without '|| true' the script would stop here without a word.
+tier="$(grep '^STORE_TIER=' .env | tail -n 1 | cut -d= -f2 || true)"
+mode="$(grep '^STORE_MODE=' .env | tail -n 1 | cut -d= -f2 || true)"
 
 say "Building and starting the services (the first build takes a few minutes)..."
 docker compose up -d --build
