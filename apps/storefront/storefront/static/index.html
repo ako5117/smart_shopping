@@ -76,6 +76,9 @@
   button.secondary { background: var(--brand-soft); color: var(--brand); }
   button.ghost { background: transparent; color: var(--brand); padding: 8px 4px; font-weight: 600; }
   button.small { padding: 7px 12px; font-size: 14px; border-radius: 11px; }
+  .photo-pick { display: flex; align-items: center; gap: 10px; margin-top: 6px; min-width: 0; }
+  .photo-pick button { flex: none; }
+  .photo-pick span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   button.block { width: 100%; }
   input, select, textarea { font: inherit; width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 13px;
                             background: var(--panel); color: var(--text); }
@@ -802,7 +805,9 @@
     <label for="report-contact"><span data-t>How can we reach you?</span> <span class="muted" style="font-weight:500" data-t>(optional)</span></label>
     <input id="report-contact" maxlength="120" placeholder="Phone or email" data-t-placeholder autocomplete="email">
     <label for="report-photo"><span data-t>Photo or screenshot</span> <span class="muted" style="font-weight:500" data-t>(optional)</span></label>
-    <input id="report-photo" type="file" accept="image/*">
+    <!-- The browser's own file button speaks the phone's language, not the shop's, so it's hidden behind our own. -->
+    <input id="report-photo" type="file" accept="image/*" hidden>
+    <div class="photo-pick"><button type="button" class="secondary small" id="report-photo-pick">Choose a photo</button><span class="muted small" id="report-photo-name"></span></div>
     <p class="muted small" id="report-app-note" hidden style="margin:8px 2px" data-t>We'll attach the page you were on and your browser type, to help us fix it.</p>
   </form>
   <div class="foot"><p class="why" id="report-why" data-t>Choose what it's about and write a few words to send.</p><button id="report-send" disabled data-t>Send</button></div>
@@ -881,7 +886,7 @@ const SW = {
   "Report a problem": "Ripoti tatizo", "What is it about?": "Linahusu nini?", "An order": "Oda", "The store": "Duka",
   "The app isn't working": "Programu haifanyi kazi", "An idea": "Wazo", "What happened?": "Nini kilitokea?",
   "Tell us in your own words": "Tueleze kwa maneno yako mwenyewe", "How can we reach you?": "Tunawezaje kukufikia?",
-  "Phone or email": "Simu au barua pepe", "Photo or screenshot": "Picha au picha ya skrini",
+  "Phone or email": "Simu au barua pepe", "Photo or screenshot": "Picha au picha ya skrini", "Choose a photo": "Chagua picha", "No photo chosen": "Hujachagua picha",
   "We'll attach the page you were on and your browser type, to help us fix it.":
     "Tutaambatisha ukurasa uliokuwa na aina ya kivinjari chako, ili kutusaidia kulirekebisha.",
   "Send": "Tuma", "Undo": "Tendua", "Change language": "Badilisha lugha",
@@ -2001,7 +2006,11 @@ function renderReport() {
   $("report-app-note").hidden = rkind() !== "app";
   $("report-send").disabled = !rkind() || $("report-message").value.trim().length < 5;
   $("report-why").hidden = !$("report-send").disabled;  // say why Send is greyed out
+  const photo = $("report-photo").files[0];
+  $("report-photo-pick").textContent = t(photo ? "Change photo" : "Choose a photo");
+  $("report-photo-name").textContent = photo ? photo.name : t("No photo chosen");
 }
+$("report-photo-pick").addEventListener("click", () => $("report-photo").click());
 $("report-open").addEventListener("click", () => openReport());
 $("report-order").addEventListener("click", () => openReport(order?.order_id || ""));
 $("close-report").addEventListener("click", closeReport);
