@@ -12,6 +12,9 @@
 # Logins live in deploy/staff/users ("name bcrypt-hash"), roles in deploy/staff/roles ("name manager" / "name rider").
 # Both are git-ignored. Changes take effect at once if the stack is running.
 set -euo pipefail
+# Git Bash on Windows rewrites arguments that start with / into Windows paths, which breaks paths inside the
+# containers (/tmp/..., /etc/caddy/...). Turn that off; it does nothing on Linux or macOS.
+export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
 cd "$(dirname "$0")/.."
 DIR=deploy/staff
 USERS="$DIR/users"

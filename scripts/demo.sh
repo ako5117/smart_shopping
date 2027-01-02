@@ -10,6 +10,9 @@
 #   ./scripts/demo.sh --reset           wipe all demo data and start fresh
 #   ./scripts/demo.sh --stop            stop the demo (data is kept)
 set -euo pipefail
+# Git Bash on Windows rewrites arguments that start with / into Windows paths, which breaks paths inside the
+# containers (/tmp/..., /etc/caddy/...). Turn that off; it does nothing on Linux or macOS.
+export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
 cd "$(dirname "$0")/.."
 
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
